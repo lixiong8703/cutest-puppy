@@ -38,6 +38,16 @@ if (!looksLikePng) {
 
 const sourceDigest = sha256Hex(picture);
 
+// The gate also caps dimensions at 1024x1024. The IHDR chunk stores width
+// at bytes 16-19 and height at bytes 20-23, big-endian. Refuse an oversize
+// picture here instead of letting the grader be the first to notice.
+const width = picture.readUInt32BE(16);
+const height = picture.readUInt32BE(20);
+if (width > 1024 || height > 1024) {
+  console.error(`entry.png is ${width}x${height}, over the 1024x1024 gate`);
+  process.exit(1);
+}
+
 // The gate refuses anything over 1 MiB (1,048,576 bytes). Catch an
 // oversize picture here, in plain sight, instead of letting the grader
 // be the first to notice.
